@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Inscription - ESMT{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="text-center mb-4">
+            <h1 class="fw-black text-primary">ESMT</h1>
+            <p class="text-muted">Créez votre compte collaboratif.</p>
+        </div>
+        <div class="glass-panel p-5 animate-fade-in rounded-4 shadow-lg border-0">
+            <div class="text-center mb-5">
+                <h1 class="fw-black text-primary tracking-tighter" style="font-size: 2.5rem;">ESMT</h1>
+                <p class="text-muted fw-bold text-uppercase small" style="letter-spacing: 0.1em;">Nouveaux Horizons Collaboratifs</p>
+            </div>
+            
+            <h4 class="fw-black mb-4 text-center text-dark">INSCRIPTION ACADÉMIQUE</h4>
+            
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6">
+                        <label class="form-label fw-bold small text-uppercase text-muted opacity-75">Prénom</label>
+                        <input type="text" name="first_name" class="form-control border-0 shadow-sm bg-light-subtle py-2" placeholder="Aminata" required style="border-radius: 10px;">
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label fw-bold small text-uppercase text-muted opacity-75">Nom</label>
+                        <input type="text" name="last_name" class="form-control border-0 shadow-sm bg-light-subtle py-2" placeholder="Fall" required style="border-radius: 10px;">
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="form-label fw-bold small text-uppercase text-muted opacity-75">Nom d'utilisateur</label>
+                    <input type="text" name="username" class="form-control border-0 shadow-sm bg-light-subtle py-2" placeholder="aminata_fall" required style="border-radius: 10px;">
+                    {% if form.username.errors %}<div class="text-danger small mt-1 fw-bold">{{ form.username.errors.0 }}</div>{% endif %}
+                </div>
+                
+                <div class="mb-4">
+                    <label class="form-label fw-bold small text-uppercase text-muted opacity-75">Email ESMT</label>
+                    <input type="email" name="email" class="form-control border-0 shadow-sm bg-light-subtle py-2" placeholder="aminata@esmt.sn" required style="border-radius: 10px;">
+                    {% if form.email.errors %}<div class="text-danger small mt-1 fw-bold">{{ form.email.errors.0 }}</div>{% endif %}
+                </div>
+                
+                <div class="mb-4">
+                    <label class="form-label fw-bold small text-uppercase text-muted opacity-75">Rôle</label>
+                    <select name="role" class="form-select border-0 shadow-sm bg-light-subtle py-2" style="border-radius: 10px;">
+                        <option value="etudiant">Étudiant(e)</option>
+                        <option value="professeur">Professeur</option>
+                    </select>
+                </div>
+                
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6">
+                        <label class="form-label fw-bold small text-uppercase text-muted opacity-75">Mot de passe</label>
+                        <input type="password" name="password" class="form-control border-0 shadow-sm bg-light-subtle py-2" placeholder="••••••••" required style="border-radius: 10px;">
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label fw-bold small text-uppercase text-muted opacity-75">Confirmation</label>
+                        <input type="password" name="password2" class="form-control border-0 shadow-sm bg-light-subtle py-2" placeholder="••••••••" required style="border-radius: 10px;">
+                    </div>
+                </div>
+                
+                {% if form.non_field_errors %}
+                <div class="alert badge-red border-0 py-2 small mb-4 fw-bold text-center">{{ form.non_field_errors.0 }}</div>
+                {% endif %}
+                
+                <div class="d-grid gap-3">
+                    <button type="submit" class="btn btn-primary btn-lg fw-black py-3 rounded-3 shadow-primary">CRÉER MON COMPTE</button>
+                    <p class="text-center text-muted small mb-0 fw-bold">Déjà parmi nous ? <a href="{% url 'login' %}" class="text-primary text-decoration-none border-bottom border-primary pb-1">Se connecter</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

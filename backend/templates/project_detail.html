@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% block title %}{{ project.title }} - ESMT{% endblock %}
+
+{% block content %}
+<div class="glass-panel rounded-4 p-5 mb-5 border-0 shadow-lg animate-fade-in relative overflow-hidden">
+    <div class="position-relative z-1" style="z-index: 10;">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <a href="{% url 'project_list' %}" class="btn btn-link text-decoration-none text-muted small ps-0 mb-3 fw-bold">← TABLEAU DE BORD</a>
+                <div class="d-flex align-items-center flex-wrap gap-3 mb-2">
+                    <h1 class="fw-black text-dark tracking-tighter mb-0" style="font-size: 2.5rem;">{{ project.title }}</h1>
+                    <span class="badge {% if project.status == 'termine' %}badge-green{% elif project.status == 'annule' %}badge-red{% else %}badge-blue{% endif %}">
+                        {{ project.get_status_display }}
+                    </span>
+                </div>
+                <p class="text-secondary fw-medium fs-5 mb-4" style="max-width: 700px;">{{ project.description|default:"Aucune description disponible pour ce projet d'excellence ESMT." }}</p>
+                
+                {% if project.creator == request.user %}
+                <div class="d-flex align-items-center gap-3">
+                    <span class="text-uppercase text-muted fw-black" style="font-size: 10px; letter-spacing: 0.1em;">Cycle de vie :</span>
+                    <div class="dropdown">
+                        <button class="badge bg-white text-primary border-primary border-1 shadow-sm px-4 py-2 dropdown-toggle" data-bs-toggle="dropdown">
+                            {{ project.get_status_display }}
+                        </button>
+                        <ul class="dropdown-menu shadow-lg border-0 rounded-3">
+                            <li><form action="{% url 'project_update_status' project.pk %}" method="post">{% csrf_token %}<button name="status" value="en_attente" class="dropdown-item py-2 small fw-bold">En attente</button></form></li>
+                            <li><form action="{% url 'project_update_status' project.pk %}" method="post">{% csrf_token %}<button name="status" value="en_cours" class="dropdown-item py-2 small fw-bold">En cours</button></form></li>
+                            <li><form action="{% url 'project_update_status' project.pk %}" method="post">{% csrf_token %}<button name="status" value="termine" class="dropdown-item py-2 small fw-bold">Terminé</button></form></li>
+                            <li><form action="{% url 'project_update_status' project.pk %}" method="post">{% csrf_token %}<button name="status" value="annule" class="dropdown-item py-2 small fw-bold">Annulé</button></form></li>
+                        </ul>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% if project.creator == request.user %}
+            <div class="d-flex gap-2">
+                <a href="{% url 'project_edit' project.pk %}" class="btn badge bg-white text-muted border-light shadow-sm px-3 py-2">Éditer</a>
+                <form action="{% url 'project_delete' project.pk %}" method="post" onsubmit="return confirm('Supprimer ce projet ?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn badge bg-white text-danger border-light shadow-sm px-3 py-2">Supprimer</button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    <!-- Decorative blobs -->
+    <div class="position-absolute top-0 end-0 bg-primary opacity-10 rounded-circle" style="width: 200px; height: 200px; margin-top: -100px; margin-right: -100px; filter: blur(40px);"></div>
+    <div class="position-absolute bottom-0 start-0 bg-warning opacity-10 rounded-circle" style="width: 150px; height: 150px; margin-bottom: -75px; margin-left: -75px; filter: blur(30px);"></div>
+</div>
+
+<!-- Progression Premium -->
+<div class="card mb-5 border-0 overflow-hidden" style="background: #1e3a8a; background: linear-gradient(135deg, #1e3a8a 0%, #1e1b4b 100%);">
+    <div class="card-body p-5">
+        <div class="row align-items-center">
+            <div class="col-md-9">
+                <div class="d-flex justify-content-between align-items-end mb-3">
+                    <div>
+                        <h4 class="text-white fw-black mb-1">Maîtrise du projet</h4>
+                        <p class="text-white opacity-75 mb-0 font-medium">Suivi académique et opérationnel ESMT</p>
+                    </div>
+                </div>
+                <div class="d-flex gap-4 mt-4">
+                    <div class="text-white opacity-80 small fw-bold text-uppercase tracking-widest">Tâches: {{ task_count }}</div>
+                    <div class="text-white opacity-80 small fw-bold text-uppercase tracking-widest">Membres: {{ member_count }}</div>
+                </div>
+            </div>
+            <div class="col-md-3 d-none d-md-flex justify-content-end">
+                <div class="bg-white opacity-10 rounded-circle" style="width: 120px; height: 120px; border: 15px solid white;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter tasks -->
+<div class="d-flex align-items-center gap-2 mb-4">
+    <span class="text-muted small fw-semibold me-2">Filtrer :</span>
+    <a href="?status=all"
+        class="btn btn-sm {% if status_filter == 'all' or not status_filter %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">Toutes</a>
+    <a href="?status=a_faire"
+        class="btn btn-sm {% if status_filter == 'a_faire' %}btn-warning{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">À
+        faire</a>
+    <a href="?status=en_cours"
+        class="btn btn-sm {% if status_filter == 'en_cours' %}btn-info text-white{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">En
+        cours</a>
+    <a href="?status=termine"
+        class="btn btn-sm {% if status_filter == 'termine' %}btn-success{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">Terminées</a>
+</div>
+
+<!-- Task list -->
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center py-3 px-4">
+        <h5 class="fw-bold mb-0">Liste des Tâches</h5>
+        {% if project.creator == request.user %}
+        <a href="{% url 'task_create' project.pk %}" class="btn btn-primary btn-sm rounded-pill px-3">+ Ajouter une tâche</a>
+        {% endif %}
+    </div>
+    {% if tasks %}
+    <ul class="list-group list-group-flush">
+        {% for task in tasks %}
+        <li class="list-group-item px-4 py-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="flex-grow-1 me-3">
+                    <h6
+                        class="fw-semibold mb-1 {% if task.status == 'termine' %}text-decoration-line-through text-muted{% endif %}">
+                        {{ task.title }}
+                    </h6>
+                    <p class="text-muted small mb-1">{{ task.description|truncatechars:80|default:"" }}</p>
+                    <div class="d-flex gap-3 small text-muted">
+                        {% if task.assigned_to %}
+                        <span>{{ task.assigned_to.get_full_name }}</span>
+                        {% endif %}
+                        {% if task.deadline %}
+                        <span>{{ task.deadline|date:"d/m/Y" }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="flex-shrink-0 d-flex align-items-center gap-3">
+                    <span class="badge 
+                        {% if task.status == 'a_faire' %}badge-amber
+                        {% elif task.status == 'en_cours' %}badge-blue
+                        {% else %}badge-green{% endif %}">
+                        {{ task.get_status_display }}
+                        {% if task.is_overdue and task.status != 'termine' %}
+                        <span class="ms-1 text-danger animate-pulse">●</span>
+                        {% endif %}
+                    </span>
+                    <!-- Update status (assigned user only) -->
+                    {% if task.assigned_to == request.user or project.creator == request.user %}
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary btn-sm dropdown-toggle"
+                            data-bs-toggle="dropdown">Actions</button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <form action="{% url 'task_update_status' task.pk %}" method="post">
+                                {% csrf_token %}
+                                <li>
+                                    <button name="status" value="a_faire" class="dropdown-item">À faire</button>
+                                </li>
+                                <li>
+                                    <button name="status" value="en_cours" class="dropdown-item">En cours</button>
+                                </li>
+                                <li>
+                                    <button name="status" value="termine" class="dropdown-item">Terminé</button>
+                                </li>
+                            </form>
+                        </ul>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <div class="text-center py-5">
+        <p class="text-muted">Aucune tâche pour ce filtre.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block title %}Mes Projets - ESMT{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-5">
+    <div>
+        <h2 class="fw-black text-primary mb-1">Tableau de Bord</h2>
+        <p class="text-muted mb-0">Bonjour {{ user.first_name }}, voici vos projets collaboratifs.</p>
+    </div>
+    <a href="{% url 'project_create' %}" class="btn btn-primary px-4 fw-semibold shadow-sm">+ Nouveau Projet</a>
+</div>
+
+<!-- Stats cards -->
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card border-0 bg-primary bg-gradient text-white shadow-sm h-100 p-4">
+            <p class="small fw-semibold text-uppercase opacity-75 mb-1">Total Projets</p>
+            <p class="display-5 fw-black mb-0">{{ projects|length }}</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 bg-success bg-gradient text-white shadow-sm h-100 p-4">
+            <p class="small fw-semibold text-uppercase opacity-75 mb-1">Projets Terminés</p>
+            <p class="display-5 fw-black mb-0">{{ completed_count }}</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 bg-warning bg-gradient text-dark shadow-sm h-100 p-4">
+            <p class="small fw-semibold text-uppercase opacity-75 mb-1">Tâches Totales</p>
+            <p class="display-5 fw-black mb-0">{{ total_tasks }}</p>
+        </div>
+    </div>
+</div>
+
+<!-- Projects list -->
+{% if projects %}
+<div class="row g-4">
+    {% for project in projects %}
+    <div class="col-md-6 col-xl-4">
+        <div class="card card-hover h-100 border-0 p-4 relative overflow-hidden">
+            <div class="card-body p-0">
+                {% if project.creator == user %}
+                <span class="premium-tag float-end z-10">Créateur</span>
+                {% endif %}
+                
+                <h5 class="fw-black text-primary mb-2 text-uppercase tracking-tighter">{{ project.title }}</h5>
+                
+                <div class="mb-4">
+                    <span class="badge {% if project.status == 'termine' %}badge-green{% elif project.status == 'annule' %}badge-red{% else %}badge-blue{% endif %}">
+                        {{ project.get_status_display|default:"En attente" }}
+                    </span>
+                    <p class="text-muted small mt-3 mb-0 italic">{{ project.description|truncatechars:100|default:"Aucune description disponible." }}</p>
+                </div>
+
+                <!-- Progress progress-bar-premium -->
+                <div class="mb-4 pt-3 border-top border-light">
+                    <div class="d-flex justify-content-between small mb-2">
+                        <span class="text-muted fw-bold text-uppercase tracking-widest" style="font-size: 10px;">Progression</span>
+                        <span class="fw-black text-primary">{{ project.completion_rate|default:0 }}%</span>
+                    </div>
+                    <div class="progress" style="height: 6px; border-radius: 99px; background: #f1f5f9;">
+                        <div class="progress-bar {% if project.completion_rate == 100 %}bg-success{% else %}bg-primary{% endif %}"
+                            style="width: {{ project.completion_rate|default:0 }}%; border-radius: 99px; box-shadow: 0 0 10px rgba(37,99,235,0.2);"
+                            role="progressbar">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="d-flex gap-3 text-muted" style="font-size: 11px; font-weight: 700;">
+                        <span>Tâches: {{ project.task_count|default:0 }}</span>
+                        <span>Membres: {{ project.member_count|default:0 }}</span>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <a href="{% url 'project_detail' project.pk %}" class="btn btn-primary btn-sm flex-grow-1 fw-bold py-2">
+                        Explorer le projet
+                    </a>
+                    {% if project.creator == user %}
+                    <a href="{% url 'project_edit' project.pk %}" class="btn btn-outline-secondary btn-sm px-3 d-flex align-items-center"
+                        title="Modifier">Modifier</a>
+                    <form action="{% url 'project_delete' project.pk %}" method="post" class="d-inline"
+                        onsubmit="return confirm('Supprimer le projet {{ project.title }} ?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-danger btn-sm px-3 d-flex align-items-center" title="Supprimer">Supprimer</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+            <!-- Decorative circle -->
+            <div class="position-absolute border rounded-circle" style="width: 100px; height: 100px; top: -50px; right: -50px; opacity: 0.03; border-width: 10px !important;"></div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+    <p class="display-1 mb-3">Aucun projet</p>
+    <h4 class="text-muted fw-semibold">Aucun projet trouvé</h4>
+    {% if user.role == 'professeur' %}
+    <p class="text-muted">Créez votre premier projet pour commencer la collaboration.</p>
+    <a href="{% url 'project_create' %}" class="btn btn-primary mt-3 px-5">Créer un Projet</a>
+    {% else %}
+    <p class="text-muted">Attendez qu'un professeur vous assigne à un projet.</p>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

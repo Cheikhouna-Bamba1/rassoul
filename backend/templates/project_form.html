@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}{% if form.instance.pk %}Modifier{% else %}Nouveau{% endif %} Projet - ESMT{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <a href="{% url 'project_list' %}" class="btn btn-outline-secondary btn-sm mb-4">← Retour</a>
+        <div class="card shadow-sm border-0 p-4 p-md-5">
+            <h3 class="fw-black text-primary mb-1">
+                {% if form.instance.pk %}Modifier le Projet{% else %}Nouveau Projet{% endif %}
+            </h3>
+            <p class="text-muted mb-4">
+                {% if form.instance.pk %}Modifiez les informations de ce projet.{% else %}Créez un nouvel espace de
+                travail collaboratif.{% endif %}
+            </p>
+            <form method="post">
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger border-0 small mb-4">
+                    {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold small text-uppercase text-muted">Titre du Projet *</label>
+                    <input type="text" name="title" class="form-control form-control-lg {% if form.title.errors %}is-invalid{% endif %}"
+                        value="{{ form.title.value|default:form.instance.title|default:'' }}" placeholder="Ex: Application Web ESMT" required>
+                    {% if form.title.errors %}
+                    <div class="invalid-feedback fw-bold">{{ form.title.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold small text-uppercase text-muted">Statut du Projet</label>
+                    <select name="status" class="form-select form-select-lg {% if form.status.errors %}is-invalid{% endif %}">
+                        {% for value, label in form.fields.status.choices %}
+                        <option value="{{ value }}" {% if form.status.value == value or form.instance.status == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    {% if form.status.errors %}
+                    <div class="invalid-feedback fw-bold">{{ form.status.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold small text-uppercase text-muted">Description</label>
+                    <textarea name="description" class="form-control {% if form.description.errors %}is-invalid{% endif %}" rows="4"
+                        placeholder="Décrivez l'objectif du projet...">{{ form.description.value|default:form.instance.description|default:'' }}</textarea>
+                    {% if form.description.errors %}
+                    <div class="invalid-feedback fw-bold">{{ form.description.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex gap-3 justify-content-end mt-4">
+                    <a href="{% url 'project_list' %}" class="btn btn-outline-secondary px-4">Annuler</a>
+                    <button type="submit" class="btn btn-primary px-5 fw-bold">
+                        {% if form.instance.pk %}Enregistrer{% else %}Créer le Projet{% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
