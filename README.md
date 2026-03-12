@@ -12,10 +12,10 @@ L'application permet aux **Professeurs** et **Étudiants** de l'ESMT de planifie
 
 | Interface | URL | Technologie |
 |:--|:--|:--|
-| 🎓 Native (Objectif 1) | `http://localhost:8000/` | Django Templates + Bootstrap 5 |
-| ⚛️ Moderne (Objectif 2) | `http://localhost:5173/` | React + Redux + Tailwind CSS |
-| 📖 API Docs (Swagger) | `http://localhost:8000/api/docs/` | drf-spectacular (OpenAPI 3) |
-| 📜 API Docs (Redoc) | `http://localhost:8000/api/redoc/` | Redoc |
+| Interface Native (Objectif 1) | `http://localhost:8000/` | Django Templates + Bootstrap 5 |
+| Interface Moderne (Objectif 2) | `http://localhost:5173/` | React + Redux + Tailwind CSS |
+| API Docs (Swagger) | `http://localhost:8000/api/docs/` | drf-spectacular (OpenAPI 3) |
+| API Docs (Redoc) | `http://localhost:8000/api/redoc/` | Redoc |
 
 Les **deux interfaces partagent la même base de données MySQL** et la même logique métier côté backend.
 
@@ -85,31 +85,31 @@ L'interface React est accessible sur **http://localhost:5173/**
 
 | Fonctionnalité | Statut |
 |:--|:--|
-| Inscription avec rôle (Professeur/Étudiant) | ✅ |
-| Connexion / Déconnexion | ✅ |
-| Mise à jour du profil (Nom, Bio, Email, Avatar, Password) | ✅ |
-| Lister les projets (tableau de bord) | ✅ |
-| Créer un projet (Professeurs & Étudiants) | ✅ |
-| Modifier un projet | ✅ |
-| Supprimer un projet | ✅ |
-| Voir les tâches d'un projet (avec filtres par statut) | ✅ |
-| Mettre à jour le statut d'une tâche | ✅ |
+| Inscription avec rôle (Professeur/Étudiant) | OK |
+| Connexion / Déconnexion | OK |
+| Mise à jour du profil (Nom, Bio, Email, Avatar, Password) | OK |
+| Lister les projets (tableau de bord) | OK |
+| Créer un projet (Professeurs & Étudiants) | OK |
+| Modifier un projet | OK |
+| Supprimer un projet | OK |
+| Voir les tâches d'un projet (avec filtres par statut) | OK |
+| Mettre à jour le statut d'une tâche | OK |
 
 ### Objectif 2 — Interface Moderne (React + API)
 
 | Fonctionnalité | Statut |
 |:--|:--|
-| Authentification JWT | ✅ |
-| Dashboard avec barres de progression animées | ✅ |
-| CRUD Projets (Créer, Modifier, Supprimer) | ✅ |
-| CRUD Tâches (Assignation, Statut, Deadlines) | ✅ |
-| Gestion des membres du projet (Ajout/Retrait) | ✅ |
-| Gestion des Étudiants (vue Professeurs uniquement) | ✅ |
-| Statistiques Trimestrielles & Annuelles | ✅ |
-| Calcul des Primes (30K à 90%, 100K à 100%) | ✅ |
-| Recherche avancée (Projets & Tâches) | ✅ |
-| Exportation Calendrier (.ics) | ✅ *(Bonus)* |
-| Filtres multi-critères avancés | ✅ *(Bonus)* |
+| Authentification JWT | OK |
+| Dashboard avec barres de progression animées | OK |
+| CRUD Projets (Créer, Modifier, Supprimer) | OK |
+| CRUD Tâches (Assignation, Statut, Deadlines) | OK |
+| Gestion des membres du projet (Ajout/Retrait) | OK |
+| Gestion des Étudiants (vue Professeurs uniquement) | OK |
+| Statistiques Trimestrielles & Annuelles | OK |
+| Calcul des Primes (30K à 90%, 100K à 100%) | OK |
+| Recherche avancée (Projets & Tâches) | OK |
+| Exportation Calendrier (.ics) | OK (Bonus) |
+| Filtres multi-critères avancés | OK (Bonus) |
 
 ### Règles Métier
 
